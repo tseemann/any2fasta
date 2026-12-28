@@ -215,3 +215,14 @@ setup() {
   run -0 $exe -n test.faa test.fna
   [[ "$output" =~ "AACNNANTCTC" ]]
 }
+@test "Multi-alignment STOCKHOLM with * and ~" {
+  run -0 bash -c "printf '# STOCKHOLM 1.0\nseq1  ACGT~\n//\n# STOCKHOLM 1.0\nseq1  MKT*V\n//\n' | $exe -"
+  [[ "${lines[0]}" == ">seq1" ]]
+  [[ "${lines[1]}" == "ACGT~" ]]
+  [[ "${lines[2]}" == ">seq1" ]]
+  [[ "${lines[3]}" == "MKT*V" ]]
+}
+@test "CRLF STOCKHOLM" {
+  run -0 bash -c "sed 's/\$/\r/' test.sth | $exe -"
+  [[ "$output" =~ ">O83071/259-312" ]]
+}

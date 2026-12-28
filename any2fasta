@@ -411,24 +411,38 @@ sub parse_stockholm {
   my($lines) = @_;
   my %seq;
   my @order;  # keep track of sequence identifiers order
+  my $count = 0;
+
+  my $flush = sub {
+    return unless @order;
+    if (not $opt{p}) {
+      $prot = is_protein($seq{$order[0]});
+      msg("Auto-detected alphabet:", $prot ? 'PROT' : 'DNA');
+    }
+    for my $id (@order) {
+      print ">", $id, "\n", purify_seq($seq{$id});
+      $count++;
+    }
+    %seq = ();
+    @order = ();
+  };
+
   foreach (@$lines) {
-    next if m/^#/;
-    last if m{^//};
+    s/\s+$//; # strip trailing spaces and \r\n
+    next if m/^#/ or $_ eq '';
+    if (m{^//}) {
+      $flush->();
+      next;
+    }
     # uses '.' and also '-' for gap, optional position number
-    next unless m'^(\S+)\s+([A-Z.-]+)(?:\s+\d+)?$'i; 
+    next unless m'^(\S+)\s+([A-Z.*~-]+)(?:\s+\d+)?$'i; 
     my($id,$sq) = ($1,$2);
     $sq =~ s/\./-/g;  # switch to standard FASTA '-' gap char
     push @order, $id unless exists $seq{$id};
     $seq{$id} .= $sq . "\n";
   }
-  if (@order and not $opt{p}) {
-    $prot = is_protein($seq{$order[0]});
-    msg("Auto-detected alphabet:", $prot ? 'PROT' : 'DNA');
-  }
-  for my $id (@order) {
-    print ">", $id, "\n", purify_seq($seq{$id});
-  }
-  return scalar(keys %seq);
+  $flush->(); # in case last alignment has no trailing '//'
+  return $count;
 }
 
 #......................................................................................

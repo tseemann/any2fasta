@@ -3,9 +3,4 @@ channels:
   - bioconda
 dependencies:
   - perl >=5.18.0
-  - gzip
-  - bzip2
-  - unzip
-  - xz
-  - zstd
   - bats-core

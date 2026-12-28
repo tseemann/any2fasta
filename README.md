@@ -18,6 +18,8 @@ Convert various sequence formats to FASTA
 
 ## Motivation
 
+<img src="any2fasta-logo.jpg" alt="any2fasta logo" width="256" align="right" />
+
 You may wonder why this tool even exists.  Well, I tried to do the right
 thing and use established tools like `readseq` and `seqret` from EMBOSS, but
 they both mangled IDs containing `|` or `.` characters, and

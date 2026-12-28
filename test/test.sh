@@ -83,6 +83,15 @@ setup() {
   run -0 $exe test.gfa
   [[ "${lines[0]}" =~ ">225289" ]]
 }
+@test "Handle GFA2" {
+  run -0 $bin test.gfa2
+  [[ "$output" =~ "Detected GFA2 format" ]]
+  [[ "$output" =~ ">seg1" ]]
+  [[ "$output" =~ "ACGTACGTACGT" ]]
+  [[ "$output" =~ ">seg2" ]]
+  [[ "$output" =~ "TTGGAACC" ]]
+  [[ ! "$output" =~ ">seg3" ]]
+}
 @test "Handle PDB" {
   run -0 $exe test.pdb
   [[ "$output" =~ ">1EK3-B" ]]  

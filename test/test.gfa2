@@ -1,0 +1,5 @@
+H	VN:Z:2.0
+S	seg1	12	ACGTACGTACGT	KC:i:100
+S	seg2	8	TTGGAACC
+S	seg3	10	*
+E	e1	seg1+	seg2+	8	12$	0	4	4M

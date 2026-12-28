@@ -94,7 +94,8 @@ my @formats = (
   [ 'GFF',       qr/^##gff/,         \&parse_gff       ],
   [ 'CLUSTAL',   qr/^(CLUST|MUSCL)/, \&parse_clustal   ],
   [ 'STOCKHOLM', qr/^# STOCKHOLM\s/, \&parse_stockholm ],
-  [ 'GFA',       qr/^[A-Z]\t/,       \&parse_gfa       ],
+  [ 'GFA2',      qr/^(?:H\t.*\bVN:Z:2\b|S\t\S+\t\d+\t)/, \&parse_gfa ],
+  [ 'GFA',       qr/^[HSLCPJEFGOU]\t/,                   \&parse_gfa ],
   [ 'PDB',       qr/^HEADER\h/,      \&parse_pdb       ],
 );
 
@@ -271,11 +272,16 @@ sub parse_gfa {
   my $count=0;
   for my $line (@$lines) {
     chomp $line;
+    $line =~ s/\r$//;
     my(@x) = split m/\t/, $line;
     # this is NOT the original contigs, rather the unitigs
     # need to parse L (link) and P (path) to reconstruct the contigs
-    if ($x[0] eq 'S') {
-      print ">", $x[1], "\n", purify_seq($x[2]), "\n";
+    if (defined $x[0] and $x[0] eq 'S') {
+      # GFA1: S <name> <seq> [tags]
+      # GFA2: S <sid> <slen> <seq> [tags]
+      my $seq = (defined $x[2] and $x[2] =~ m/^\d+$/) ? $x[3] : $x[2];
+      next if !defined $seq or $seq eq '*';
+      print ">", $x[1], "\n", purify_seq($seq), "\n";
       $count++;
     }
   }

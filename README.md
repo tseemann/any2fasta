@@ -40,7 +40,7 @@ It supports the following input formats:
 5. FASTQ DNA, typically `.fastq`, `.fq` (starts with `@`)
 6. CLUSTAL alignments, typically `.clw`, `.clu` (starts with `CLUSTAL` or `MUSCLE`)
 7. STOCKHOLM alignments, typically `.sth` (starts with `# STOCKHOLM`)
-8. GFA assembly graph, typically `.gfa` (starts with `^[A-Z]\t`)
+8. GFA / GFA2 assembly graph, typically `.gfa`, `.gfa2` (starts with `^[HSLCPJEFGOU]\t`)
 9. PDB protein data bank structure, typically `.pdb` (starts with `^HEADER`)
 
 Files may be compressed with:

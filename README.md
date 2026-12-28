@@ -80,11 +80,11 @@ or higher. It only uses core modules, so no CPAN needed.
 ### Simple check
 ```
 % ./any2fasta -v
-any2fasta 0.9.0
+any2fasta 1.0.0
 
 % ./any2fasta -h
 NAME
-  any2fasta 0.9.0
+  any2fasta 1.0.0
 SYNOPSIS
   Convert various sequence formats into FASTA
 USAGE

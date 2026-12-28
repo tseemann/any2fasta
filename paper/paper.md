@@ -26,7 +26,7 @@ and meta-data, such as the
 Genbank and EMBL flat files (http://www.insdc.org/documents/feature-table).
 These formats often need to be converted to FASTA for use in 
 downstream software that only handles the FASTA format.
-Common tools for converting for format conversion are
+Common tools for format conversion are
 EMBOSS `seqret` [@rice2000emboss] and `readseq` [@gilbert2003readseq].
 Unfortunately, these tools mangle sequence identifiers containing
 characters such as `|` and `.`. Furthermore, they offer no way to fix the behaviour 

@@ -21,7 +21,7 @@ Convert various sequence formats to FASTA
 You may wonder why this tool even exists.  Well, I tried to do the right
 thing and use established tools like `readseq` and `seqret` from EMBOSS, but
 they both mangled IDs containing `|` or `.` characters, and
-there is no way to fix this behaviour.  This resulted in inconsitences
+there is no way to fix this behaviour.  This resulted in inconsistencies
 between my `.gbk` and `.fna` versions of files in my pipelines.
 
 Then you may wonder why I didn't use Bioperl or Biopython. Well they are
@@ -31,15 +31,15 @@ runs very quickly.
 
 It supports the following input formats:
 
-1. Genbank flat file, typically `.gb`, `.gbk`, `.gbff` (starts with `LOCUS`)
-2. EMBL flat file, typically `.embl`, (starts with `ID`)
+1. Genbank / GenPept flat file, typically `.gb`, `.gbk`, `.gbff`, `.gp` (starts with `LOCUS`)
+2. EMBL / UniProt flat file, typically `.embl`, `.dat` (starts with `ID`)
 3. GFF with sequence, typically `.gff`, `.gff3` (starts with `##gff`)
-4. FASTA DNA, typically `.fasta`, `.fa`, `.fna`, `.ffn` (starts with `>`)
+4. FASTA DNA or protein, typically `.fasta`, `.fa`, `.fna`, `.ffn`, `.faa` (starts with `>`)
 5. FASTQ DNA, typically `.fastq`, `.fq` (starts with `@`)
 6. CLUSTAL alignments, typically `.clw`, `.clu` (starts with `CLUSTAL` or `MUSCLE`)
 7. STOCKHOLM alignments, typically `.sth` (starts with `# STOCKHOLM`)
 8. GFA assembly graph, typically `.gfa` (starts with `^[A-Z]\t`)
-9. PDB protein data bank structure, typicall `.pdb` (starts with `^HEADER`)
+9. PDB protein data bank structure, typically `.pdb` (starts with `^HEADER`)
 
 Files may be compressed with:
 
@@ -54,7 +54,7 @@ module.
 
 ## Installation
 
-`any2fasta` has no dependencies except [Perl 5.10](https://www.perl.org/)
+`any2fasta` has no dependencies except [Perl 5.18](https://www.perl.org/)
 or higher. It only uses core modules, so no CPAN needed.
 
 ### Conda
@@ -67,7 +67,7 @@ or higher. It only uses core modules, so no CPAN needed.
 % wget https://raw.githubusercontent.com/tseemann/any2fasta/master/any2fasta
 % chmod +x any2fasta
 ```
-### Github
+### GitHub
 ```
 % git clone https://github.com/tseemann/any2fasta.git
 % cp any2fasta/any2fasta $HOME/.local/bin # choose a folder in your $PATH
@@ -75,28 +75,31 @@ or higher. It only uses core modules, so no CPAN needed.
 
 ## Test Installation
 
-### Sinple check
+### Simple check
 ```
 % ./any2fasta -v
-any2fasta 1.0.2
+any2fasta 0.9.0
 
 % ./any2fasta -h
 NAME
-  any2fasta 1.0.2
+  any2fasta 0.9.0
 SYNOPSIS
   Convert various sequence formats into FASTA
 USAGE
-  any2fasta [options] file.{gb,fa,fq,gff,gfa,clw,sth}[.gz,bz2,zip] > output.fasta
+  any2fasta [opts] file.{gb,gp,embl,dat,fa,fq,gff,gfa,clw,sth,pdb}[.gz,bz2,zip] > output.fasta
 OPTIONS
   -h       Print this help
   -v       Print version and exit
   -q       No output while running, only errors
   -k       Skip, don't die, on bad input files
-  -n       Replace non-[AGTC] with 'N'
+  -n       Purify sequences: DNA='N' AA='X'
+  -p       Force protein mode (disables auto-detect)
   -l       Lowercase the sequence
   -u       Uppercase the sequence
-  -g       Include VERSION from GBK/EMBL files
+  -g       Include VERSION (GENBANK,EMBL)
   -s       Strip sequence descriptions (FASTA,FASTQ)
+HOMEPAGE
+  https://github.com/tseemann/any2fasta
 END
 ```
 ### Extensive test
@@ -106,10 +109,8 @@ END
  ✓ Script syntax check
  ✓ Version
  ...
- ✓ Multiple sequence with one bad one
+ ✓ Multiple sequences with one bad one
  ✓ Allow skipping over bad files
-
-29 tests, 0 failures, 2 skipped
 ```
 
 ## Examples
@@ -122,7 +123,7 @@ END
 
 % any2fasta - < file.gb > file.fasta  # '-' means stdin
 
-% anyfasta genes.gff.gz > genes.ffn  # automatically decompresses
+% any2fasta genes.gff.gz > genes.ffn  # automatically decompresses
 
 % any2fasta 1.gb 2.fa.gz 3.gff.bz2 - > out.fa  # multiple files and stdin
 
@@ -135,12 +136,13 @@ END
 
 ## Options
 
-* `-n` replaces any characters that aren't A,C,G,T with N (gaps preserved)
+* `-n` purifies sequences by replacing non-standard characters with `N` (DNA) or `X` (protein), preserving gaps
+* `-p` forces protein mode (disables alphabet auto-detection)
 * `-l` will lowercase all the letters
 * `-u` will uppercase all the letters
 * `-q` will prevent logging messages being printed
-* `-k` will warn of bad inputs and continue on. not stop and error
-* `-g` will appened the version to the sequence ID 
+* `-k` will warn of bad inputs and continue on, not stop and error
+* `-g` will append the version to the sequence ID 
 * `-s` removes `desc` from `>id desc` in FASTA,FASTQ,GFF
 
 ## Issues

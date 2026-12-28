@@ -37,7 +37,7 @@ sub usage {
   print $ofh 
     "NAME\n  $EXE $VERSION\n",
     "SYNOPSIS\n  Convert various sequence formats into FASTA\n",
-    "USAGE\n  $EXE [opts] file.{gb,fa,fq,gff,gfa,clw,sth}[.gz,bz2,zip,zstd] > output.fasta\n",
+    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,gff,gfa,clw,sth,pdb}[.gz,bz2,zip] > output.fasta\n",
     "OPTIONS\n",
     "  -h       Print this help\n",
     "  -v       Print version and exit\n",
@@ -87,7 +87,7 @@ msg("This is $EXE $VERSION");
 # put in order of most-likely to be encountered
 my @formats = (
   [ 'GENBANK',   qr/^LOCUS\h/,       \&parse_genbank   ],
-  [ 'UNIPROT',   qr/^ID\h+Reviewed/, \&parse_embl      ],
+  [ 'UNIPROT',   qr/^ID\h+\S+\h+(?:Reviewed|Unreviewed)/, \&parse_embl ],
   [ 'EMBL',      qr/^ID\h/,          \&parse_embl      ],
   [ 'FASTA',     qr/^>\S/,           \&parse_fasta     ],
   [ 'FASTQ',     qr/^@\S/,           \&parse_fastq     ],
@@ -106,6 +106,7 @@ my $notify = $opt{k} ? \&wrn :\&err;
 
 FILE:
 for my $infile (@ARGV) {
+  $prot = $opt{p};
   msg("Opening '$infile'");
   $infile = $STDIN if $infile eq '-';
   if (-d $infile) {
@@ -150,8 +151,13 @@ for my $infile (@ARGV) {
       last;
     }
   }
-  $ok or $notify->("Unfamilar format with first line: $header");
-  $processed++;
+  if ($ok) {
+    $processed++;
+  }
+  else {
+    chomp $header;
+    $notify->("Unfamiliar format with first line: $header");
+  }
 }
 
 msg("Processed $processed files.");
@@ -180,7 +186,9 @@ sub purify_seq {
 
 sub is_protein {
   my $seq = shift;
+  $seq =~ s/[\s\-N]//gi;
   my $len = length($seq);
+  return 0 unless $len;
   $seq =~ s/[ATCG]//gi;
   #msg("is_prot: $len / $seq");
   return length($seq)/$len > 0.666;
@@ -191,7 +199,7 @@ sub is_protein {
 sub purify_id {
   my($id) = @_;
   # \V is non-(vertical-space) eg. cr nl
-  # \h is     horizonatel-spce eg. spc tan
+  # \h is     horizontal-space eg. spc tab
   # we don't use $ as that strips the newline
   $id =~ s/\h\V*// if $opt{'s'};
   return $id;
@@ -213,7 +221,7 @@ sub parse_fasta {
     else {
       $sl++;
       # for first seq line in file, detect type
-      if ($count==1 and $sl==1 and is_protein($line)) {
+      if ($count==1 and $sl==1 and not $opt{p}) {
         $prot = is_protein($line);
         msg("Auto-detected alphabet:", $prot ? 'PROT' : 'DNA');
       }
@@ -260,10 +268,9 @@ sub parse_gff {
 
 sub parse_gfa {
   my($lines) = @_;
-  my %S;
-  my %P;
   my $count=0;
   for my $line (@$lines) {
+    chomp $line;
     my(@x) = split m/\t/, $line;
     # this is NOT the original contigs, rather the unitigs
     # need to parse L (link) and P (path) to reconstruct the contigs
@@ -313,7 +320,7 @@ sub parse_genbank {
         $prot = m/\b\d+ aa\b/; # DNA or AA mode?
       }
       # VERSION     NZ_AHMY02000075.1
-      # this is not elsif in case ther eis no VERSION
+      # this is not elsif in case there is no VERSION
       if ($opt{g} and m/^VERSION\s+(\S+)/) {
         $acc = $1;
       }
@@ -382,6 +389,10 @@ sub parse_clustal {
     push @order, $1 unless exists $seq{$1};
     $seq{$1} .= $2."\n";
   }
+  if (@order and not $opt{p}) {
+    $prot = is_protein($seq{$order[0]});
+    msg("Auto-detected alphabet:", $prot ? 'PROT' : 'DNA');
+  }
   for my $id (@order) {
     print ">", $id, "\n", purify_seq($seq{$id});
   }
@@ -404,6 +415,10 @@ sub parse_stockholm {
     push @order, $id unless exists $seq{$id};
     $seq{$id} .= $sq . "\n";
   }
+  if (@order and not $opt{p}) {
+    $prot = is_protein($seq{$order[0]});
+    msg("Auto-detected alphabet:", $prot ? 'PROT' : 'DNA');
+  }
   for my $id (@order) {
     print ">", $id, "\n", purify_seq($seq{$id});
   }
@@ -414,13 +429,14 @@ sub parse_stockholm {
 
 sub parse_pdb {
   my($lines) = @_;
+  $prot = 1;
   my %seq;
   # HEADER IMMUNE SYSTEM  06-MAR-00   1EK3
   my @hdr = split ' ', $lines->[0];
   my $prefix = $hdr[-1];
   foreach (@$lines) {
-    #SEQRES   9 A  114  GLY GLY GLY THR LYS VAL GLU IL E LYS ARG
-    #SEQRES   1 B  114  ASP ILE VAL MET THR GLN SER PR O ASP SER LEU ALA VAL
+    #SEQRES   9 A  114  GLY GLY GLY THR LYS VAL GLU ILE LYS ARG
+    #SEQRES   1 B  114  ASP ILE VAL MET THR GLN SER PRO ASP SER LEU ALA VAL
     next unless m/^SEQRES/;
     my @x = split ' ', $_;
     $seq{"$prefix-$x[2]"} .= 

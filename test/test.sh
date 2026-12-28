@@ -80,7 +80,6 @@ setup() {
   [[ "$output" =~ ">gene03" ]]  
 }
 @test "Handle GFA" {
-  skip
   run -0 $exe test.gfa
   [[ "${lines[0]}" =~ ">225289" ]]
 }
@@ -152,15 +151,15 @@ setup() {
   [[ "$output" =~ "No sequences found" ]]  
 }
 @test "Multiple sequence inputs" {
-  run $exe test.fna test.embl test.pdb test.sth
+  run -0 $exe test.fna test.embl test.pdb test.sth
   [[ "$output" =~ ">1EK3-B" ]]  
 }
-@test "Multiple sequence with one bad one" {
+@test "Multiple sequences with one bad one" {
   run ! $exe test.fna test.jpg test.pdb test.sth
   [[ "$output" =~ "ERROR" ]]  
 }
 @test "Allow skipping over bad files" {
-  run $exe -k test.fna test.jpg test.embl
+  run -0 $exe -k test.fna test.jpg test.embl
   [[ "$output" =~ ">K02675" ]]  
 }
 
@@ -185,4 +184,25 @@ setup() {
 @test "Handle GFF -s" {
   run -0 $exe -s test.gff
   [[ ! "$output" =~ "contig" ]]  
+}
+@test "Detect UNIPROT format" {
+  run -0 $bin test.dat
+  [[ "$output" =~ "Detected UNIPROT format" ]]
+}
+@test "Option -n preserves PDB protein" {
+  run -0 $exe -n test.pdb
+  [[ "${lines[0]}" == ">1EK3-A" ]]
+  [[ ! "${lines[1]}" =~ "NNNN" ]]
+}
+@test "Option -n preserves STOCKHOLM protein" {
+  run -0 $exe -n test.sth
+  [[ ! "$output" =~ "NNNN" ]]
+}
+@test "Option -p force protein mode" {
+  run -0 $exe -p -n test.fna
+  [[ "${lines[1]}" =~ "AACRYANTCTC" ]]
+}
+@test "Reset protein mode between files" {
+  run -0 $exe -n test.faa test.fna
+  [[ "$output" =~ "AACNNANTCTC" ]]
 }

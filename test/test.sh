@@ -123,6 +123,14 @@ setup() {
   [[ "$output" =~ "TTGGAACCTTGG" ]]
   [[ "$output" =~ ">taxon 2" ]]
 }
+@test "Handle PHYLIP" {
+  run -0 $bin test.phy
+  [[ "$output" =~ "Detected PHYLIP format" ]]
+  [[ "$output" =~ ">seqA" ]]
+  [[ "$output" =~ "ACGTACGTACGT" ]]
+  [[ "$output" =~ "TTGGAACCTTGG" ]]
+  [[ "$output" =~ ">seqC" ]]
+}
 
 @test "GZIP compression" {
   run -0 $exe test.fna.gz

@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.3";
+our $VERSION = "1.0.4";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -37,7 +37,7 @@ sub usage {
   print $ofh 
     "NAME\n  $EXE $VERSION\n",
     "SYNOPSIS\n  Convert various sequence formats into FASTA\n",
-    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,gfa,clw,sth,nex,pdb,cif}[.gz,bz2,zip] > output.fasta\n",
+    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,gfa,clw,sth,nex,phy,pdb,cif}[.gz,bz2,zip] > output.fasta\n",
     "OPTIONS\n",
     "  -h       Print this help\n",
     "  -v       Print version and exit\n",
@@ -96,6 +96,7 @@ my @formats = (
   [ 'CLUSTAL',   qr/^(CLUST|MUSCL)/, \&parse_clustal   ],
   [ 'STOCKHOLM', qr/^# STOCKHOLM\s/, \&parse_stockholm ],
   [ 'NEXUS',     qr/^#NEXUS\b/i,     \&parse_nexus     ],
+  [ 'PHYLIP',    qr/^\h*\d+\h+\d+\h*$/, \&parse_phylip ],
   [ 'GFA2',      qr/^(?:H\t.*\bVN:Z:2\b|S\t\S+\t\d+\t)/, \&parse_gfa ],
   [ 'GFA',       qr/^[HSLCPJEFGOU]\t/,                   \&parse_gfa ],
   [ 'PDB',       qr/^HEADER\h/,      \&parse_pdb       ],
@@ -659,6 +660,59 @@ sub parse_nexus {
       }
     }
     last if $done;
+  }
+
+  if (@order and not $opt{p}) {
+    $prot = is_protein($seq{$order[0]});
+    msg("Auto-detected alphabet:", $prot ? 'PROT' : 'DNA');
+  }
+  for my $id (@order) {
+    print ">", $id, "\n", purify_seq($seq{$id});
+  }
+  return scalar(@order);
+}
+
+#......................................................................................
+
+sub parse_phylip {
+  my($lines) = @_;
+  my $hdr = $lines->[0];
+  $hdr =~ m/^\h*(\d+)\h+(\d+)/ or return 0;
+  my($ntax, $nchar) = ($1, $2);
+  my %seq;
+  my @order;
+  my $blk = 0;
+
+  for (my $i = 1; $i < @$lines; $i++) {
+    my $line = $lines->[$i];
+    $line =~ s/\r?\n$//;
+    next if $line =~ m/^\s*$/;
+
+    if (@order < $ntax) {
+      if ($line =~ m/^\h/ and @order) {
+        # sequential continuation line indented with whitespace
+        (my $sq = $line) =~ s/\s+//g;
+        $seq{$order[-1]} .= $sq . "\n";
+      }
+      elsif ($line =~ m/^(\S+)\h+(.+)$/) {
+        my($id, $sq) = ($1, $2);
+        $sq =~ s/\s+//g;
+        push @order, $id unless exists $seq{$id};
+        $seq{$id} .= $sq . "\n";
+      }
+      elsif (@order) {
+        # sequential continuation line with no spaces
+        (my $sq = $line) =~ s/\s+//g;
+        $seq{$order[-1]} .= $sq . "\n";
+      }
+    }
+    else {
+      # interleaved continuation blocks
+      (my $sq = $line) =~ s/\s+//g;
+      my $id = $order[$blk % $ntax];
+      $seq{$id} .= $sq . "\n";
+      $blk++;
+    }
   }
 
   if (@order and not $opt{p}) {

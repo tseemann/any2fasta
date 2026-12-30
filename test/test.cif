@@ -1,0 +1,16 @@
+data_1EK3
+#
+_entry.id 1EK3
+#
+loop_
+_entity_poly.entity_id
+_entity_poly.type
+_entity_poly.pdbx_seq_one_letter_code_can
+_entity_poly.pdbx_strand_id
+1 'polypeptide(L)'
+;DIVMTQSPDSLAVSLGERATINCKSSQSVLYSSNNKNYLAWYQQKPGQPPKLLIYWASTR
+ESGVPDRFSGSGSGTDFTLTISSLQAEDVAVYYCQQYYSTPLTFGQGTKVEIKR
+;
+A,B
+2 'polypeptide(L)' MVLSPADKTNVKAAWGKVGAHAGEYGAEALERMFLSFPTTKTYFPHFDLSH C
+#

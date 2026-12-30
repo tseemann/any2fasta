@@ -96,6 +96,15 @@ setup() {
   run -0 $exe test.pdb
   [[ "$output" =~ ">1EK3-B" ]]  
 }
+@test "Handle MMCIF" {
+  run -0 $bin -n test.cif
+  [[ "$output" =~ "Detected MMCIF format" ]]
+  [[ "$output" =~ ">1EK3-A" ]]
+  [[ "$output" =~ ">1EK3-B" ]]
+  [[ "$output" =~ ">1EK3-C" ]]
+  [[ "$output" =~ "DIVMTQSPDSLAVSL" ]]
+  [[ "$output" =~ "MVLSPADKTNVKAAW" ]]
+}
 
 @test "GZIP compression" {
   run -0 $exe test.fna.gz

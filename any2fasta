@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.0";
+our $VERSION = "1.0.1";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -37,7 +37,7 @@ sub usage {
   print $ofh 
     "NAME\n  $EXE $VERSION\n",
     "SYNOPSIS\n  Convert various sequence formats into FASTA\n",
-    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,gff,gfa,clw,sth,pdb}[.gz,bz2,zip] > output.fasta\n",
+    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,gff,gfa,clw,sth,pdb,cif}[.gz,bz2,zip] > output.fasta\n",
     "OPTIONS\n",
     "  -h       Print this help\n",
     "  -v       Print version and exit\n",
@@ -97,6 +97,7 @@ my @formats = (
   [ 'GFA2',      qr/^(?:H\t.*\bVN:Z:2\b|S\t\S+\t\d+\t)/, \&parse_gfa ],
   [ 'GFA',       qr/^[HSLCPJEFGOU]\t/,                   \&parse_gfa ],
   [ 'PDB',       qr/^HEADER\h/,      \&parse_pdb       ],
+  [ 'MMCIF',     qr/^data_\S/,       \&parse_mmcif     ],
 );
 
 # loop over all positional command line arguments
@@ -467,6 +468,133 @@ sub parse_pdb {
     print ">", $id, "\n", purify_seq($seq{$id}), "\n";
   }
   return scalar(keys %seq);
+}
+
+#......................................................................................
+
+sub parse_mmcif {
+  my($lines) = @_;
+  my $prefix = 'mmcif';
+  if ($lines->[0] =~ m/^data_(\S+)/) {
+    $prefix = $1;
+  }
+
+  my @records;
+  my %kv;
+  my $i = 0;
+  my $n = scalar(@$lines);
+
+  # helper to read a single mmCIF value (multi-line ;...;, quoted, or bare)
+  my $read_val = sub {
+    my($rest) = @_;
+    $rest =~ s/^\h+//;
+    $rest =~ s/\s+$//;
+    if ($rest ne '') {
+      $rest =~ s/^(['"])(.*)\1$/$2/;
+      return $rest;
+    }
+    while (++$i < $n) {
+      my $l = $lines->[$i];
+      $l =~ s/\r?\n$//;
+      if ($l =~ m/^;(.*)/) {
+        my $val = $1;
+        while (++$i < $n) {
+          my $m = $lines->[$i];
+          $m =~ s/\r?\n$//;
+          last if $m =~ m/^;/;
+          $val .= $m;
+        }
+        return $val;
+      }
+      next if $l =~ m/^\s*$/ or $l =~ m/^#/;
+      $l =~ s/^\h+//;
+      $l =~ s/\s+$//;
+      $l =~ s/^(['"])(.*)\1$/$2/;
+      return $l;
+    }
+    return '';
+  };
+
+  while ($i < $n) {
+    my $line = $lines->[$i];
+    $line =~ s/\r?\n$//;
+    if ($line =~ m/^loop_\s*$/) {
+      my @cols;
+      while (++$i < $n) {
+        my $l = $lines->[$i];
+        $l =~ s/\r?\n$//;
+        if ($l =~ m/^(_\S+)/) {
+          push @cols, $1;
+        }
+        else {
+          last;
+        }
+      }
+      if (@cols and $cols[0] =~ m/^_entity_poly\./) {
+        my @toks;
+        while ($i < $n) {
+          my $l = $lines->[$i];
+          $l =~ s/\r?\n$//;
+          last if $l =~ m/^(?:#|loop_\b|_\S|data_)/;
+          if ($l =~ m/^;(.*)/) {
+            my $val = $1;
+            while (++$i < $n) {
+              my $m = $lines->[$i];
+              $m =~ s/\r?\n$//;
+              last if $m =~ m/^;/;
+              $val .= $m;
+            }
+            push @toks, $val;
+          }
+          elsif ($l !~ m/^\s*$/) {
+            while ($l =~ m/'([^']*)'|"([^"]*)"|(\S+)/g) {
+              push @toks, defined($1) ? $1 : defined($2) ? $2 : $3;
+            }
+          }
+          $i++;
+        }
+        my $ncols = scalar(@cols);
+        for (my $t = 0; $t + $ncols <= @toks; $t += $ncols) {
+          my %rec;
+          for my $c (0 .. $ncols - 1) {
+            $rec{$cols[$c]} = $toks[$t + $c];
+          }
+          push @records, \%rec;
+        }
+        next;
+      }
+      next;
+    }
+    elsif ($line =~ m/^(_entity_poly\.\S+)(.*)$/) {
+      $kv{$1} = $read_val->($2);
+    }
+    $i++;
+  }
+  push @records, \%kv if %kv;
+
+  my $count = 0;
+  for my $rec (@records) {
+    my $seq = $rec->{'_entity_poly.pdbx_seq_one_letter_code_can'}
+           // $rec->{'_entity_poly.pdbx_seq_one_letter_code'}
+           // '';
+    $seq =~ s/\s+//g;
+    next if $seq eq '' or $seq eq '?' or $seq eq '.';
+    my $type = $rec->{'_entity_poly.type'} // '';
+    if (not $opt{p}) {
+      $prot = ($type =~ m/polypeptide/i) ? 1
+            : ($type =~ m/poly(?:deoxy)?ribonucleotide/i) ? 0
+            : is_protein($seq);
+    }
+    my $strands = $rec->{'_entity_poly.pdbx_strand_id'} // '';
+    my @chains = ($strands ne '' and $strands ne '?' and $strands ne '.')
+               ? split m/,/, $strands
+               : ($rec->{'_entity_poly.entity_id'} // ($count + 1));
+    for my $ch (@chains) {
+      print ">", "$prefix-$ch", "\n", purify_seq($seq), "\n";
+      $count++;
+    }
+  }
+  return $count;
 }
 
 #......................................................................................

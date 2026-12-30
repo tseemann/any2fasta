@@ -61,15 +61,15 @@ or higher. It only uses core modules, so no CPAN needed.
 ### Simple check
 ```
 % ./any2fasta -v
-any2fasta 1.0.0
+any2fasta 1.0.1
 
 % ./any2fasta -h
 NAME
-  any2fasta 1.0.0
+  any2fasta 1.0.1
 SYNOPSIS
   Convert various sequence formats into FASTA
 USAGE
-  any2fasta [opts] file.{gb,gp,embl,dat,fa,fq,gff,gfa,clw,sth,pdb}[.gz,bz2,zip] > output.fasta
+  any2fasta [opts] file.{gb,gp,embl,dat,fa,fq,gff,gfa,clw,sth,pdb,cif}[.gz,bz2,zip] > output.fasta
 OPTIONS
   -h       Print this help
   -v       Print version and exit
@@ -145,6 +145,7 @@ END
 | [GFA](https://github.com/GFA-spec/GFA-spec/blob/master/GFA1.md) | `.gfa` | Graphical Fragment Assembly v1 graph storing sequence segments (unitigs), links, and paths |
 | [GFA2](https://github.com/GFA-spec/GFA-spec/blob/master/GFA2.md) | `.gfa2`, `.gfa` | Graphical Fragment Assembly v2 graph storing sequence segments with explicit lengths, edges, and paths |
 | [PDB](https://www.wwpdb.org/documentation/file-format-content/format33/v3.3.html) | `.pdb`, `.ent` | Protein Data Bank 3D macromolecular structure files (extracts per-chain amino acid sequences from `SEQRES` records) |
+| [mmCIF / PDBx](https://mmcif.wwpdb.org/) | `.cif`, `.mmcif` | Macromolecular Crystallographic Information File 3D structure format (extracts per-chain sequences from `_entity_poly`) |
 
 All formats can also be compressed with `gzip` (`.gz`), `bzip2` (`.bz2`), `zip` (`.zip`), or any other format supported by your installed Perl's [`IO::Uncompress::AnyUncompress`](https://perldoc.perl.org/IO::Uncompress::AnyUncompress#DESCRIPTION) module.
 

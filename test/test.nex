@@ -1,0 +1,15 @@
+#NEXUS
+[Example interleaved NEXUS DNA alignment]
+BEGIN DATA;
+  DIMENSIONS NTAX=3 NCHAR=24;
+  FORMAT DATATYPE=DNA INTERLEAVE=YES GAP=- MISSING=?;
+  MATRIX
+    taxon_1    ACGTACGT ACGT
+    'taxon 2'  ACGGACGT ACGT
+    taxon_3    ACGT--GT ACGT
+
+    taxon_1    TTGGAACC TTGG
+    'taxon 2'  TTGGAACC TTGA
+    taxon_3    TTGGAACC TTGG
+  ;
+END;

@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.2";
+our $VERSION = "1.0.3";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -37,7 +37,7 @@ sub usage {
   print $ofh 
     "NAME\n  $EXE $VERSION\n",
     "SYNOPSIS\n  Convert various sequence formats into FASTA\n",
-    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,gfa,clw,sth,pdb,cif}[.gz,bz2,zip] > output.fasta\n",
+    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,gfa,clw,sth,nex,pdb,cif}[.gz,bz2,zip] > output.fasta\n",
     "OPTIONS\n",
     "  -h       Print this help\n",
     "  -v       Print version and exit\n",
@@ -95,6 +95,7 @@ my @formats = (
   [ 'GFF',       qr/^##gff/,         \&parse_gff       ],
   [ 'CLUSTAL',   qr/^(CLUST|MUSCL)/, \&parse_clustal   ],
   [ 'STOCKHOLM', qr/^# STOCKHOLM\s/, \&parse_stockholm ],
+  [ 'NEXUS',     qr/^#NEXUS\b/i,     \&parse_nexus     ],
   [ 'GFA2',      qr/^(?:H\t.*\bVN:Z:2\b|S\t\S+\t\d+\t)/, \&parse_gfa ],
   [ 'GFA',       qr/^[HSLCPJEFGOU]\t/,                   \&parse_gfa ],
   [ 'PDB',       qr/^HEADER\h/,      \&parse_pdb       ],
@@ -619,6 +620,55 @@ sub parse_sam {
     $count++;
   }
   return $count;
+}
+
+#......................................................................................
+
+sub parse_nexus {
+  my($lines) = @_;
+  my %seq;
+  my @order;
+  my $in_matrix = 0;
+
+  for my $line (@$lines) {
+    $line =~ s/\r?\n$//;
+    $line =~ s/\[[^\]]*\]//g; # strip inline NEXUS comments
+    if (not $in_matrix) {
+      if ($line =~ m/^\s*MATRIX\b(.*)$/i) {
+        $in_matrix = 1;
+        $line = $1;
+      }
+      else {
+        next;
+      }
+    }
+    my $done = ($line =~ s/;.*$//);
+    $line =~ s/^\s+|\s+$//g;
+    if ($line ne '') {
+      my($id, $sq);
+      if ($line =~ m/^'([^']+)'\s+(.+)$/) {
+        ($id, $sq) = ($1, $2);
+      }
+      elsif ($line =~ m/^(\S+)\s+(.+)$/) {
+        ($id, $sq) = ($1, $2);
+      }
+      if (defined $id) {
+        $sq =~ s/\s+//g;
+        push @order, $id unless exists $seq{$id};
+        $seq{$id} .= $sq . "\n";
+      }
+    }
+    last if $done;
+  }
+
+  if (@order and not $opt{p}) {
+    $prot = is_protein($seq{$order[0]});
+    msg("Auto-detected alphabet:", $prot ? 'PROT' : 'DNA');
+  }
+  for my $id (@order) {
+    print ">", $id, "\n", purify_seq($seq{$id});
+  }
+  return scalar(@order);
 }
 
 #......................................................................................

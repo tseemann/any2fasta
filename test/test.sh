@@ -115,6 +115,14 @@ setup() {
   [[ ! "$output" =~ ">read3" ]]
   [[ ! "$output" =~ ">read4" ]]
 }
+@test "Handle NEXUS" {
+  run -0 $bin test.nex
+  [[ "$output" =~ "Detected NEXUS format" ]]
+  [[ "$output" =~ ">taxon_1" ]]
+  [[ "$output" =~ "ACGTACGTACGT" ]]
+  [[ "$output" =~ "TTGGAACCTTGG" ]]
+  [[ "$output" =~ ">taxon 2" ]]
+}
 
 @test "GZIP compression" {
   run -0 $exe test.fna.gz

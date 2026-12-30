@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.4";
+our $VERSION = "1.0.5";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -37,7 +37,7 @@ sub usage {
   print $ofh 
     "NAME\n  $EXE $VERSION\n",
     "SYNOPSIS\n  Convert various sequence formats into FASTA\n",
-    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,gfa,clw,sth,nex,phy,pdb,cif}[.gz,bz2,zip] > output.fasta\n",
+    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,gfa,clw,sth,nex,phy,pir,pdb,cif}[.gz,bz2,zip] > output.fasta\n",
     "OPTIONS\n",
     "  -h       Print this help\n",
     "  -v       Print version and exit\n",
@@ -89,6 +89,7 @@ my @formats = (
   [ 'GENBANK',   qr/^LOCUS\h/,       \&parse_genbank   ],
   [ 'UNIPROT',   qr/^ID\h+\S+\h+(?:Reviewed|Unreviewed)/, \&parse_embl ],
   [ 'EMBL',      qr/^ID\h/,          \&parse_embl      ],
+  [ 'PIR',       qr/^>(?:P[13]|F1|[DR][LC]|N[13]);/, \&parse_pir ],
   [ 'FASTA',     qr/^>\S/,           \&parse_fasta     ],
   [ 'SAM',       qr/^\@(?:HD|SQ|RG|PG|CO)\t/, \&parse_sam ],
   [ 'FASTQ',     qr/^@\S/,           \&parse_fastq     ],
@@ -723,6 +724,51 @@ sub parse_phylip {
     print ">", $id, "\n", purify_seq($seq{$id});
   }
   return scalar(@order);
+}
+
+#......................................................................................
+
+sub parse_pir {
+  my($lines) = @_;
+  my $count = 0;
+  my($id, $desc, $seq) = ('', '', '');
+  my $state = 0; # 0=expect header, 1=expect desc, 2=in seq
+
+  my $flush = sub {
+    return unless $id ne '';
+    my $hdr = ($desc ne '' and not $opt{s}) ? "$id $desc" : $id;
+    print ">", $hdr, "\n", purify_seq($seq);
+    $count++;
+    ($id, $desc, $seq) = ('', '', '');
+    $state = 0;
+  };
+
+  for my $line (@$lines) {
+    $line =~ s/\r?\n$//;
+    if ($line =~ m/^>([PFDNR][13LC]);\h*(\S+)/) {
+      $flush->() if $state == 2;
+      my $type = $1;
+      $id = $2;
+      $prot = ($type =~ m/^[PF]/) ? 1 : 0 unless $opt{p};
+      $state = 1;
+      next;
+    }
+    if ($state == 1) {
+      $desc = $line;
+      $desc =~ s/^\s+|\s+$//g;
+      $state = 2;
+      next;
+    }
+    if ($state == 2) {
+      next if $line =~ m/^\s*$/;
+      my $done = ($line =~ s/\*.*$//);
+      $line =~ s/\s+//g;
+      $seq .= $line . "\n" if $line ne '';
+      $flush->() if $done;
+    }
+  }
+  $flush->() if $state == 2;
+  return $count;
 }
 
 #......................................................................................

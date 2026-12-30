@@ -131,6 +131,15 @@ setup() {
   [[ "$output" =~ "TTGGAACCTTGG" ]]
   [[ "$output" =~ ">seqC" ]]
 }
+@test "Handle PIR" {
+  run -0 $bin -n test.pir
+  [[ "$output" =~ "Detected PIR format" ]]
+  [[ "$output" =~ ">CRAB_ANAPL ALPHA CRYSTALLIN" ]]
+  [[ "$output" =~ "MDITIHNPLIRRPLFSWLAP" ]]
+  [[ "$output" =~ ">TEST_DNA Example linear DNA" ]]
+  [[ "$output" =~ "ACGTACGTACGT" ]]
+  [[ ! "$output" =~ "\*" ]]
+}
 
 @test "GZIP compression" {
   run -0 $exe test.fna.gz

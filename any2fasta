@@ -48,7 +48,7 @@ sub usage {
     "  -l       Lowercase the sequence\n",
     "  -u       Uppercase the sequence\n",
     "  -g       Include VERSION (GENBANK,EMBL)\n",
-    "  -s       Strip sequence descriptions (FASTA,FASTQ)\n",
+    "  -s       Strip sequence descriptions (FASTA,FASTQ,GFF)\n",
     "HOMEPAGE\n  $URL\n",
     "END\n";
   exit($errcode);

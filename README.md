@@ -31,28 +31,9 @@ heavyweight libraries, and actually very slow at parsing Genbank files.
 This script uses only core Perl modules, has no other dependencies, and
 runs very quickly.
 
-It supports the following input formats:
-
-1. Genbank / GenPept flat file, typically `.gb`, `.gbk`, `.gbff`, `.gp` (starts with `LOCUS`)
-2. EMBL / UniProt flat file, typically `.embl`, `.dat` (starts with `ID`)
-3. GFF with sequence, typically `.gff`, `.gff3` (starts with `##gff`)
-4. FASTA DNA or protein, typically `.fasta`, `.fa`, `.fna`, `.ffn`, `.faa` (starts with `>`)
-5. FASTQ DNA, typically `.fastq`, `.fq` (starts with `@`)
-6. CLUSTAL alignments, typically `.clw`, `.clu` (starts with `CLUSTAL` or `MUSCLE`)
-7. STOCKHOLM alignments, typically `.sth` (starts with `# STOCKHOLM`)
-8. GFA / GFA2 assembly graph, typically `.gfa`, `.gfa2` (starts with `^[HSLCPJEFGOU]\t`)
-9. PDB protein data bank structure, typically `.pdb` (starts with `^HEADER`)
-
-Files may be compressed with:
-
-1. gzip, typically `.gz`
-2. bzip2, typically `.bz2`
-3. zip, typically `.zip`
-
-plus any other formats supported by
-your installed version of Perl's
-[`IO::Uncompress::AnyUncompress`](https://perldoc.perl.org/IO::Uncompress::AnyUncompress#DESCRIPTION)
-module.
+It supports many common sequence, alignment, assembly graph, and structure
+formats (both uncompressed and compressed) — see
+[Supported formats](#supported-formats) below.
 
 ## Installation
 
@@ -99,7 +80,7 @@ OPTIONS
   -l       Lowercase the sequence
   -u       Uppercase the sequence
   -g       Include VERSION (GENBANK,EMBL)
-  -s       Strip sequence descriptions (FASTA,FASTQ)
+  -s       Strip sequence descriptions (FASTA,FASTQ,GFF)
 HOMEPAGE
   https://github.com/tseemann/any2fasta
 END
@@ -138,14 +119,16 @@ END
 
 ## Options
 
+* `-h` prints the help message and exits
+* `-v` prints the version and exits
+* `-q` prevents logging messages and warnings from being printed (only errors)
+* `-k` warns of bad inputs and continues on, rather than stopping with an error
 * `-n` purifies sequences by replacing non-standard characters with `N` (DNA) or `X` (protein), preserving gaps
 * `-p` forces protein mode (disables alphabet auto-detection)
-* `-l` will lowercase all the letters
-* `-u` will uppercase all the letters
-* `-q` will prevent logging messages being printed
-* `-k` will warn of bad inputs and continue on, not stop and error
-* `-g` will append the version to the sequence ID 
-* `-s` removes `desc` from `>id desc` in FASTA,FASTQ,GFF
+* `-l` lowercases all sequence letters
+* `-u` uppercases all sequence letters
+* `-g` includes the sequence version in the ID (GenBank/GenPept and EMBL)
+* `-s` removes `desc` from `>id desc` in FASTA, FASTQ, and GFF
 
 ## Supported formats
 
@@ -163,7 +146,7 @@ END
 | [GFA2](https://github.com/GFA-spec/GFA-spec/blob/master/GFA2.md) | `.gfa2`, `.gfa` | Graphical Fragment Assembly v2 graph storing sequence segments with explicit lengths, edges, and paths |
 | [PDB](https://www.wwpdb.org/documentation/file-format-content/format33/v3.3.html) | `.pdb`, `.ent` | Protein Data Bank 3D macromolecular structure files (extracts per-chain amino acid sequences from `SEQRES` records) |
 
-All formats can also be compressed with `gzip` (`.gz`), `bzip2` (`.bz2`), `zip` (`.zip`), or any other format supported by your Perl's `IO::Uncompress::AnyUncompress`.
+All formats can also be compressed with `gzip` (`.gz`), `bzip2` (`.bz2`), `zip` (`.zip`), or any other format supported by your installed Perl's [`IO::Uncompress::AnyUncompress`](https://perldoc.perl.org/IO::Uncompress::AnyUncompress#DESCRIPTION) module.
 
 ## Issues
 

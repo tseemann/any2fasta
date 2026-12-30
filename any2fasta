@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.6";
+our $VERSION = "1.0.7";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -37,7 +37,7 @@ sub usage {
   print $ofh 
     "NAME\n  $EXE $VERSION\n",
     "SYNOPSIS\n  Convert various sequence formats into FASTA\n",
-    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,gfa,clw,sth,nex,phy,pir,msf,pdb,cif}[.gz,bz2,zip] > output.fasta\n",
+    "USAGE\n  $EXE [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,maf,gfa,clw,sth,nex,phy,pir,msf,pdb,cif}[.gz,bz2,zip] > output.fasta\n",
     "OPTIONS\n",
     "  -h       Print this help\n",
     "  -v       Print version and exit\n",
@@ -94,6 +94,7 @@ my @formats = (
   [ 'SAM',       qr/^\@(?:HD|SQ|RG|PG|CO)\t/, \&parse_sam ],
   [ 'FASTQ',     qr/^@\S/,           \&parse_fastq     ],
   [ 'GFF',       qr/^##gff/,         \&parse_gff       ],
+  [ 'MAF',       qr/^##maf\b/,       \&parse_maf       ],
   [ 'CLUSTAL',   qr/^(CLUST|MUSCL)/, \&parse_clustal   ],
   [ 'STOCKHOLM', qr/^# STOCKHOLM\s/, \&parse_stockholm ],
   [ 'NEXUS',     qr/^#NEXUS\b/i,     \&parse_nexus     ],
@@ -814,6 +815,29 @@ sub parse_msf {
     print ">", $id, "\n", purify_seq($seq{$id});
   }
   return scalar(@order);
+}
+
+#......................................................................................
+
+sub parse_maf {
+  my($lines) = @_;
+  my $count = 0;
+  for my $line (@$lines) {
+    $line =~ s/\r?\n$//;
+    next unless $line =~ m/^s\h+/;
+    # s <src> <start> <size> <strand> <srcSize> <text>
+    my @x = split ' ', $line;
+    next if @x < 7;
+    my($src, $start, $size, $strand, $text) = ($x[1], $x[2], $x[3], $x[4], $x[6]);
+    if ($count == 0 and not $opt{p}) {
+      $prot = is_protein($text);
+      msg("Auto-detected alphabet:", $prot ? 'PROT' : 'DNA');
+    }
+    my $end = $start + $size;
+    print ">", "$src:$start-$end($strand)", "\n", purify_seq($text), "\n";
+    $count++;
+  }
+  return $count;
 }
 
 #......................................................................................

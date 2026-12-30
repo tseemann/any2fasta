@@ -149,6 +149,14 @@ setup() {
   [[ "$output" =~ "--CRAQLIAVPRASSLAEAI" ]]
   [[ "$output" =~ "ACAQKMRVS-" ]]
 }
+@test "Handle MAF" {
+  run -0 $bin test.maf
+  [[ "$output" =~ "Detected MAF format" ]]
+  [[ "$output" =~ ">hg38.chr7:27578828-27578848(+)" ]]
+  [[ "$output" =~ "AAA-GGGAATGTTAACCAAA" ]]
+  [[ "$output" =~ ">mm10.chr6:53215344-53215363(-)" ]]
+  [[ "$output" =~ ">mm10.chr6:53303881-53303891(+)" ]]
+}
 
 @test "GZIP compression" {
   run -0 $exe test.fna.gz

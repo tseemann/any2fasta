@@ -105,6 +105,16 @@ setup() {
   [[ "$output" =~ "DIVMTQSPDSLAVSL" ]]
   [[ "$output" =~ "MVLSPADKTNVKAAW" ]]
 }
+@test "Handle SAM" {
+  run -0 $bin test.sam
+  [[ "$output" =~ "Detected SAM format" ]]
+  [[ "$output" =~ ">read1" ]]
+  [[ "$output" =~ "ACGTACGTACGT" ]]
+  [[ "$output" =~ ">read2" ]]
+  [[ "$output" =~ "AATTGGCC" ]]
+  [[ ! "$output" =~ ">read3" ]]
+  [[ ! "$output" =~ ">read4" ]]
+}
 
 @test "GZIP compression" {
   run -0 $exe test.fna.gz

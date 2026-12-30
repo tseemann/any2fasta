@@ -61,15 +61,15 @@ or higher. It only uses core modules, so no CPAN needed.
 ### Simple check
 ```
 % ./any2fasta -v
-any2fasta 1.0.1
+any2fasta 1.0.2
 
 % ./any2fasta -h
 NAME
-  any2fasta 1.0.1
+  any2fasta 1.0.2
 SYNOPSIS
   Convert various sequence formats into FASTA
 USAGE
-  any2fasta [opts] file.{gb,gp,embl,dat,fa,fq,gff,gfa,clw,sth,pdb,cif}[.gz,bz2,zip] > output.fasta
+  any2fasta [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,gfa,clw,sth,pdb,cif}[.gz,bz2,zip] > output.fasta
 OPTIONS
   -h       Print this help
   -v       Print version and exit
@@ -136,6 +136,7 @@ END
 |---|---|---|
 | [FASTA](https://www.ncbi.nlm.nih.gov/genbank/fastaformat/) | `.fasta`, `.fa`, `.fna`, `.ffn`, `.faa`, `.fsa` | Plain-text nucleotide or protein sequences with `>` header lines |
 | [FASTQ](https://en.wikipedia.org/wiki/FASTQ_format) | `.fastq`, `.fq` | Sequencing reads storing nucleotide sequences with per-base quality scores |
+| [SAM](https://samtools.github.io/hts-specs/SAMv1.pdf) | `.sam` | Sequence Alignment/Map tab-delimited alignment format (extracts primary read sequences in original orientation) |
 | [GenBank / GenPept](https://www.ncbi.nlm.nih.gov/genbank/samplerecord/) | `.gb`, `.gbk`, `.gbff`, `.gp`, `.gpff` | NCBI flat files storing annotated nucleotide or protein sequences and metadata |
 | [EMBL](https://ena-docs.readthedocs.io/en/latest/submit/fileprep/flat-file-example.html) | `.embl`, `.emb` | ENA/EMBL flat files storing annotated nucleotide sequences and metadata |
 | [UniProt](https://web.expasy.org/docs/userman.html) | `.dat`, `.txt` | UniProtKB (Swiss-Prot / TrEMBL) flat files storing protein sequences and functional annotations |

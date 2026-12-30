@@ -1,0 +1,16 @@
+!!AA_MULTIPLE_ALIGNMENT 1.0
+
+  test.msf  MSF: 30  Type: P  Dec 30, 2026 14:49  Check: 1234 ..
+
+ Name: protA   Len:    30  Check:  100  Weight:  1.00
+ Name: protB   Len:    30  Check:  200  Weight:  1.00
+
+//
+
+          1                   20
+protA     MTCRAQLIAV PRASS..EAI
+protB     ~~CRAQLIAV PRASSLAEAI
+
+          21        30
+protA     ACAQKMRVSR
+protB     ACAQKMRVS~

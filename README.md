@@ -61,15 +61,15 @@ or higher. It only uses core modules, so no CPAN needed.
 ### Simple check
 ```
 % ./any2fasta -v
-any2fasta 1.0.5
+any2fasta 1.0.6
 
 % ./any2fasta -h
 NAME
-  any2fasta 1.0.5
+  any2fasta 1.0.6
 SYNOPSIS
   Convert various sequence formats into FASTA
 USAGE
-  any2fasta [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,gfa,clw,sth,nex,phy,pir,pdb,cif}[.gz,bz2,zip] > output.fasta
+  any2fasta [opts] file.{gb,gp,embl,dat,fa,fq,sam,gff,gfa,clw,sth,nex,phy,pir,msf,pdb,cif}[.gz,bz2,zip] > output.fasta
 OPTIONS
   -h       Print this help
   -v       Print version and exit
@@ -146,6 +146,7 @@ END
 | [NEXUS](https://en.wikipedia.org/wiki/Nexus_file) | `.nex`, `.nxs`, `.nexus` | Phylogenetic data format storing multiple sequence alignments in `MATRIX` blocks (used by MrBayes, BEAST, PAUP*, IQ-TREE) |
 | [PHYLIP](https://phylipweb.github.io/phylip/doc/main.html#inputfiles) | `.phy`, `.phylip` | Sequential or interleaved multiple sequence alignments used by RAxML, PhyML, PAML, and IQ-TREE |
 | [PIR / NBRF](https://en.wikipedia.org/wiki/PIR_format) | `.pir`, `.nbrf` | Protein Information Resource / NBRF sequence format (used by MODELLER) with `>XX;id` headers and `*` terminators |
+| [MSF / GCG](https://en.wikipedia.org/wiki/MSF_(file_format)) | `.msf` | GCG Multiple Sequence Format interleaved DNA or protein alignments (`//` separator; `.` and `~` gaps converted to `-`) |
 | [GFA](https://github.com/GFA-spec/GFA-spec/blob/master/GFA1.md) | `.gfa` | Graphical Fragment Assembly v1 graph storing sequence segments (unitigs), links, and paths |
 | [GFA2](https://github.com/GFA-spec/GFA-spec/blob/master/GFA2.md) | `.gfa2`, `.gfa` | Graphical Fragment Assembly v2 graph storing sequence segments with explicit lengths, edges, and paths |
 | [PDB](https://www.wwpdb.org/documentation/file-format-content/format33/v3.3.html) | `.pdb`, `.ent` | Protein Data Bank 3D macromolecular structure files (extracts per-chain amino acid sequences from `SEQRES` records) |

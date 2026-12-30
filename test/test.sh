@@ -140,6 +140,15 @@ setup() {
   [[ "$output" =~ "ACGTACGTACGT" ]]
   [[ ! "$output" =~ "\*" ]]
 }
+@test "Handle MSF" {
+  run -0 $bin -n test.msf
+  [[ "$output" =~ "Detected MSF format" ]]
+  [[ "$output" =~ ">protA" ]]
+  [[ "$output" =~ "MTCRAQLIAVPRASS--EAI" ]]
+  [[ "$output" =~ ">protB" ]]
+  [[ "$output" =~ "--CRAQLIAVPRASSLAEAI" ]]
+  [[ "$output" =~ "ACAQKMRVS-" ]]
+}
 
 @test "GZIP compression" {
   run -0 $exe test.fna.gz

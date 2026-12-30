@@ -147,6 +147,24 @@ END
 * `-g` will append the version to the sequence ID 
 * `-s` removes `desc` from `>id desc` in FASTA,FASTQ,GFF
 
+## Supported formats
+
+| Format | Common extensions | Description |
+|---|---|---|
+| [FASTA](https://www.ncbi.nlm.nih.gov/genbank/fastaformat/) | `.fasta`, `.fa`, `.fna`, `.ffn`, `.faa`, `.fsa` | Plain-text nucleotide or protein sequences with `>` header lines |
+| [FASTQ](https://en.wikipedia.org/wiki/FASTQ_format) | `.fastq`, `.fq` | Sequencing reads storing nucleotide sequences with per-base quality scores |
+| [GenBank / GenPept](https://www.ncbi.nlm.nih.gov/genbank/samplerecord/) | `.gb`, `.gbk`, `.gbff`, `.gp`, `.gpff` | NCBI flat files storing annotated nucleotide or protein sequences and metadata |
+| [EMBL](https://ena-docs.readthedocs.io/en/latest/submit/fileprep/flat-file-example.html) | `.embl`, `.emb` | ENA/EMBL flat files storing annotated nucleotide sequences and metadata |
+| [UniProt](https://web.expasy.org/docs/userman.html) | `.dat`, `.txt` | UniProtKB (Swiss-Prot / TrEMBL) flat files storing protein sequences and functional annotations |
+| [GFF3](https://github.com/The-Sequence-Ontology/Specifications/blob/master/gff3.md) | `.gff`, `.gff3` | Tab-delimited genome feature annotations with an embedded `##FASTA` sequence section |
+| [CLUSTAL](https://www.tbi.univie.ac.at/RNA/usage/io/msa.html) | `.clw`, `.clu`, `.aln` | Interleaved multiple sequence alignments of DNA or protein sequences (Clustal / MUSCLE) |
+| [Stockholm](https://sonnhammer.sbc.su.se/Stockholm.html) | `.sth`, `.sto`, `.stk` | Annotated multiple sequence alignments used by Pfam, Rfam, and HMMER (including multi-alignment files) |
+| [GFA](https://github.com/GFA-spec/GFA-spec/blob/master/GFA1.md) | `.gfa` | Graphical Fragment Assembly v1 graph storing sequence segments (unitigs), links, and paths |
+| [GFA2](https://github.com/GFA-spec/GFA-spec/blob/master/GFA2.md) | `.gfa2`, `.gfa` | Graphical Fragment Assembly v2 graph storing sequence segments with explicit lengths, edges, and paths |
+| [PDB](https://www.wwpdb.org/documentation/file-format-content/format33/v3.3.html) | `.pdb`, `.ent` | Protein Data Bank 3D macromolecular structure files (extracts per-chain amino acid sequences from `SEQRES` records) |
+
+All formats can also be compressed with `gzip` (`.gz`), `bzip2` (`.bz2`), `zip` (`.zip`), or any other format supported by your Perl's `IO::Uncompress::AnyUncompress`.
+
 ## Issues
 
 Submit feedback to the [Issue Tracker](https://github.com/tseemann/any2fasta/issues)

@@ -344,3 +344,10 @@ setup() {
   [[ "${lines[0]}" == ">r1" ]]
   [[ "${lines[1]}" == "ACGT" ]]
 }
+@test "FASTA missing trailing newline across files" {
+  run -0 bash -c "tmp1=\$(mktemp) && tmp2=\$(mktemp) && trap 'rm -f \"\$tmp1\" \"\$tmp2\"' EXIT && printf '>s1\nACGT' > \"\$tmp1\" && printf '>s2\nTGCA\n' > \"\$tmp2\" && $exe \"\$tmp1\" \"\$tmp2\""
+  [[ "${lines[0]}" == ">s1" ]]
+  [[ "${lines[1]}" == "ACGT" ]]
+  [[ "${lines[2]}" == ">s2" ]]
+  [[ "${lines[3]}" == "TGCA" ]]
+}

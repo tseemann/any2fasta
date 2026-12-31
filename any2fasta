@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.16";
+our $VERSION = "1.0.17";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -247,6 +247,7 @@ sub parse_fastq {
   my $count=0;
   # jump 4 lines at a time
   for ( my $i=0 ; $i < $#{$lines} ; $i+=4 ) {
+    next unless $lines->[$i] =~ m/^@\S/;
     $lines->[$i] = purify_id($lines->[$i]);
     print ">", substr($lines->[$i], 1);
     print purify_seq( $lines->[$i+1] );

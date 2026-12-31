@@ -338,3 +338,9 @@ setup() {
   [[ "${lines[1]}" == "ACGT" ]]
   [[ ! "$output" =~ "CLUSTAL" ]]
 }
+@test "FASTQ trailing blank lines" {
+  run -0 bash -c "printf '@r1\nACGT\n+\nIIII\n\n\n' | $exe -"
+  [[ "${#lines[@]}" -eq 2 ]]
+  [[ "${lines[0]}" == ">r1" ]]
+  [[ "${lines[1]}" == "ACGT" ]]
+}

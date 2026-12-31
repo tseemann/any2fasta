@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.19";
+our $VERSION = "1.0.20";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -471,11 +471,12 @@ sub parse_pdb {
   foreach (@$lines) {
     #SEQRES   9 A  114  GLY GLY GLY THR LYS VAL GLU ILE LYS ARG
     #SEQRES   1 B  114  ASP ILE VAL MET THR GLN SER PRO ASP SER LEU ALA VAL
-    next unless m/^SEQRES/;
-    my @x = split ' ', $_;
-    $seq{"$prefix-$x[2]"} .= 
-      join( '', map { $aa{uc($_)} || 'X'  } 
-        splice(@x,4) );
+    next unless m/^SEQRES/ and length($_) >= 20;
+    my $chain = substr($_, 11, 1);
+    $chain = 'A' if $chain eq ' ';
+    my @res = split ' ', substr($_, 19);
+    $seq{"$prefix-$chain"} .=
+      join( '', map { $aa{uc($_)} || 'X' } @res );
   }
   for my $id (sort keys %seq) {
     print ">", $id, "\n", purify_seq($seq{$id}), "\n";

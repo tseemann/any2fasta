@@ -358,3 +358,8 @@ setup() {
   [[ "${lines[1]}" == "acgtacgtac" ]]
   [[ ! "$output" =~ "substr" ]]
 }
+@test "PDB SEQRES blank chain ID" {
+  run -0 bash -c "printf 'HEADER    TEST                                    01-JAN-26   1TST\nSEQRES   1      3  ALA GLY VAL\n' | $exe -"
+  [[ "${lines[0]}" == ">1TST-A" ]]
+  [[ "${lines[1]}" == "AGV" ]]
+}

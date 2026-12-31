@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.20";
+our $VERSION = "1.0.21";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -593,6 +593,7 @@ sub parse_mmcif {
     if ($seq eq '' or $seq eq '?' or $seq eq '.') {
       $seq = $rec->{'_entity_poly.pdbx_seq_one_letter_code'} // '';
       $seq =~ s/\s+//g;
+      $seq =~ s/\(([^)]+)\)/$aa{uc($1)} || 'X'/ge;
     }
     next if $seq eq '' or $seq eq '?' or $seq eq '.';
     my $type = $rec->{'_entity_poly.type'} // '';

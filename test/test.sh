@@ -363,3 +363,8 @@ setup() {
   [[ "${lines[0]}" == ">1TST-A" ]]
   [[ "${lines[1]}" == "AGV" ]]
 }
+@test "MMCIF modified residues in fallback sequence" {
+  run -0 bash -c "printf 'data_TEST\n_entity_poly.entity_id 1\n_entity_poly.type polypeptide(L)\n_entity_poly.pdbx_seq_one_letter_code_can ?\n_entity_poly.pdbx_seq_one_letter_code (MSE)VLS(SEC)PAD\n_entity_poly.pdbx_strand_id A\n' | $exe -"
+  [[ "${lines[0]}" == ">TEST-A" ]]
+  [[ "${lines[1]}" == "XVLSUPAD" ]]
+}

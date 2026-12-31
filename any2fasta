@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.11";
+our $VERSION = "1.0.12";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -635,10 +635,22 @@ sub parse_nexus {
   my %seq;
   my @order;
   my $in_matrix = 0;
+  my $in_comment = 0;
 
   for my $line (@$lines) {
     $line =~ s/\r?\n$//;
+    if ($in_comment) {
+      if ($line =~ s/^[^\]]*\]//) {
+        $in_comment = 0;
+      }
+      else {
+        next;
+      }
+    }
     $line =~ s/\[[^\]]*\]//g; # strip inline NEXUS comments
+    if ($line =~ s/\[.*$//) {
+      $in_comment = 1;
+    }
     if (not $in_matrix) {
       if ($line =~ m/^\s*MATRIX\b(.*)$/i) {
         $in_matrix = 1;

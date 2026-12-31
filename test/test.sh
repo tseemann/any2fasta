@@ -310,3 +310,10 @@ setup() {
   [[ "${lines[0]}" == ">TEST-A" ]]
   [[ "${lines[1]}" == "ACGTACGT" ]]
 }
+@test "NEXUS multi-line comments" {
+  run -0 bash -c "printf '#NEXUS\n[\nMATRIX\nfake ACGT\n]\nBEGIN DATA;\nMATRIX\n[\ncommented_taxon TTTT\n]\nt1 ACGT\n;\nEND;\n' | $exe -"
+  [[ "${lines[0]}" == ">t1" ]]
+  [[ "${lines[1]}" == "ACGT" ]]
+  [[ ! "$output" =~ "fake" ]]
+  [[ ! "$output" =~ "commented_taxon" ]]
+}

@@ -317,3 +317,8 @@ setup() {
   [[ ! "$output" =~ "fake" ]]
   [[ ! "$output" =~ "commented_taxon" ]]
 }
+@test "SAM reverse-complement IUPAC codes" {
+  run -0 bash -c "printf '@HD\tVN:1.6\nr1\t16\tchr1\t1\t60\t8M\t*\t0\t0\tRYKMBDHV\tIIIIIIII\n' | $exe -"
+  [[ "${lines[0]}" == ">r1" ]]
+  [[ "${lines[1]}" == "BDHVKMRY" ]]
+}

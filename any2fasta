@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.12";
+our $VERSION = "1.0.13";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -620,7 +620,7 @@ sub parse_sam {
     next if $flag & 0x900; # skip secondary (0x100) and supplementary (0x800)
     if ($flag & 16) {
       $seq = reverse $seq;
-      $seq =~ tr/ACGTacgt/TGCAtgca/;
+      $seq =~ tr/ACGTacgtRYKMrykmBDHVbdhv/TGCAtgcaYRMKyrmkVHDBvhdb/;
     }
     print ">", $id, "\n", purify_seq($seq), "\n";
     $count++;

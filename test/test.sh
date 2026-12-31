@@ -327,3 +327,8 @@ setup() {
   [[ "${lines[0]}" == ">seqA" ]]
   [[ "$output" =~ "TTGGAACCTTGG" ]]
 }
+@test "CRLF EMBL" {
+  run -0 bash -c "sed 's/\$/\r/' test.embl | $exe -"
+  [[ "${lines[0]}" == ">K02675" ]]
+  [[ ! "${lines[1]}" =~ [0-9] ]]
+}

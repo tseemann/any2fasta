@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.9";
+our $VERSION = "1.0.10";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -580,10 +580,12 @@ sub parse_mmcif {
 
   my $count = 0;
   for my $rec (@records) {
-    my $seq = $rec->{'_entity_poly.pdbx_seq_one_letter_code_can'}
-           // $rec->{'_entity_poly.pdbx_seq_one_letter_code'}
-           // '';
+    my $seq = $rec->{'_entity_poly.pdbx_seq_one_letter_code_can'} // '';
     $seq =~ s/\s+//g;
+    if ($seq eq '' or $seq eq '?' or $seq eq '.') {
+      $seq = $rec->{'_entity_poly.pdbx_seq_one_letter_code'} // '';
+      $seq =~ s/\s+//g;
+    }
     next if $seq eq '' or $seq eq '?' or $seq eq '.';
     my $type = $rec->{'_entity_poly.type'} // '';
     if (not $opt{p}) {

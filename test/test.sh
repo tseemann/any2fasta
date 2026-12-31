@@ -300,3 +300,8 @@ setup() {
   [[ "${lines[0]}" == ">12AH_CLOS4" ]]
   [[ "${lines[1]}" == "MTCRAQLIAV" ]]
 }
+@test "MMCIF fallback when _can is ?" {
+  run -0 bash -c "printf 'data_TEST\n_entity_poly.entity_id 1\n_entity_poly.type polypeptide(L)\n_entity_poly.pdbx_seq_one_letter_code_can ?\n_entity_poly.pdbx_seq_one_letter_code MVLSPADKTNVK\n_entity_poly.pdbx_strand_id A\n' | $exe -n -"
+  [[ "${lines[0]}" == ">TEST-A" ]]
+  [[ "${lines[1]}" == "MVLSPADKTNVK" ]]
+}

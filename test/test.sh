@@ -351,3 +351,10 @@ setup() {
   [[ "${lines[2]}" == ">s2" ]]
   [[ "${lines[3]}" == "TGCA" ]]
 }
+@test "GenBank blank ORIGIN line and CONTIG-only record" {
+  run -0 bash -c "printf 'LOCUS       EMPTY 10 bp DNA\nCONTIG      join(1..10)\n//\nLOCUS       GOOD 10 bp DNA\nORIGIN\n        1 acgtacgtac\n\n//\n' | $exe -"
+  [[ "${#lines[@]}" -eq 2 ]]
+  [[ "${lines[0]}" == ">GOOD" ]]
+  [[ "${lines[1]}" == "acgtacgtac" ]]
+  [[ ! "$output" =~ "substr" ]]
+}

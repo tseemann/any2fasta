@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.18";
+our $VERSION = "1.0.19";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -307,10 +307,12 @@ sub parse_genbank {
   my $count = 0;
 
   foreach (@$lines) {
-    chomp;
+    s/\r?\n$//;
     if (m{^//}) {
-      print ">", $acc, "\n", purify_seq($dna);
-      $count++;
+      if ($dna ne '') {
+        print ">", $acc, "\n", purify_seq($dna);
+        $count++;
+      }
       $in_seq = 0;
       $dna = $acc = '';
       next;
@@ -323,9 +325,10 @@ sub parse_genbank {
     
     if ($in_seq) {
       #       421 ctctcaaact aaagccgtct cactctccat gagtcgttcg acagatcgcg ttttaaattg
+      next if length($_) <= 10;
       my $s = substr $_, 10;  # trim the coordinate prefix
       $s =~ s/\s//g;
-      $dna .= $s . "\n";
+      $dna .= $s . "\n" if $s ne '';
     }
     else {
       # gbk = LOCUS  NZ_AHMY02000075  683 bp   DNA   linear   CON 23-NOV-2017

@@ -322,3 +322,8 @@ setup() {
   [[ "${lines[0]}" == ">r1" ]]
   [[ "${lines[1]}" == "BDHVKMRY" ]]
 }
+@test "CRLF PHYLIP" {
+  run -0 bash -c "sed 's/\$/\r/' test.phy | $exe -"
+  [[ "${lines[0]}" == ">seqA" ]]
+  [[ "$output" =~ "TTGGAACCTTGG" ]]
+}

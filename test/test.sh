@@ -295,3 +295,8 @@ setup() {
   [[ "${lines[6]}" == ">seqC" ]]
   [[ "${lines[8]}" == "CCCCCCCCCCCC" ]]
 }
+@test "MSF digit-leading ID and indented header" {
+  run -0 bash -c "printf '  foo.msf  MSF: 10  Type: P  Check: 1 ..\n//\n        1        10\n12AH_CLOS4  MTCRAQLIAV\n' | $exe -n -"
+  [[ "${lines[0]}" == ">12AH_CLOS4" ]]
+  [[ "${lines[1]}" == "MTCRAQLIAV" ]]
+}

@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.8";
+our $VERSION = "1.0.9";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -99,7 +99,7 @@ my @formats = (
   [ 'STOCKHOLM', qr/^# STOCKHOLM\s/, \&parse_stockholm ],
   [ 'NEXUS',     qr/^#NEXUS\b/i,     \&parse_nexus     ],
   [ 'PHYLIP',    qr/^\h*\d+\h+\d+\h*$/, \&parse_phylip ],
-  [ 'MSF',       qr/^(?:!![NA]A_MULTIPLE_ALIGNMENT|PileUp\b|MSF:\h*\d+)/, \&parse_msf ],
+  [ 'MSF',       qr/^(?:!![NA]A_MULTIPLE_ALIGNMENT|\h*PileUp\b|\h*(?:\S+\h+)?MSF:\h*\d+)/, \&parse_msf ],
   [ 'GFA2',      qr/^(?:H\t.*\bVN:Z:2\b|S\t\S+\t\d+\t)/, \&parse_gfa ],
   [ 'GFA',       qr/^[HSLCPJEFGOU]\t/,                   \&parse_gfa ],
   [ 'PDB',       qr/^HEADER\h/,      \&parse_pdb       ],
@@ -807,7 +807,7 @@ sub parse_msf {
       $in_seq = 1 if $line =~ m{^\s*//\s*$};
       next;
     }
-    next if $line =~ m/^\s*$/ or $line =~ m/^\s*\d+/;
+    next if $line =~ m/^\s*$/ or $line =~ m/^\s*\d+(?:\s+\d+)*\s*$/;
     next unless $line =~ m/^\s*(\S+)\h+([A-Za-z.~\-\*\h]+)$/;
     my($id, $sq) = ($1, $2);
     $sq =~ s/\s+//g;

@@ -305,3 +305,8 @@ setup() {
   [[ "${lines[0]}" == ">TEST-A" ]]
   [[ "${lines[1]}" == "MVLSPADKTNVK" ]]
 }
+@test "MMCIF quote boundary in loop_ row" {
+  run -0 bash -c "printf \"data_TEST\nloop_\n_entity_poly.entity_id\n_entity_poly.type\n_entity_poly.pdbx_seq_one_letter_code_can\n_entity_poly.pdbx_strand_id\n1 5'-end ACGTACGT A\n#\n\" | $exe -"
+  [[ "${lines[0]}" == ">TEST-A" ]]
+  [[ "${lines[1]}" == "ACGTACGT" ]]
+}

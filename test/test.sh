@@ -332,3 +332,9 @@ setup() {
   [[ "${lines[0]}" == ">K02675" ]]
   [[ ! "${lines[1]}" =~ [0-9] ]]
 }
+@test "CLUSTAL CRLF and 2-word header" {
+  run -0 bash -c "printf 'CLUSTAL multiple\r\n\r\ngene1  ACGT\r\n' | $exe -"
+  [[ "${lines[0]}" == ">gene1" ]]
+  [[ "${lines[1]}" == "ACGT" ]]
+  [[ ! "$output" =~ "CLUSTAL" ]]
+}

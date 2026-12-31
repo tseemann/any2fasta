@@ -287,3 +287,11 @@ setup() {
   run -0 bash -c "sed 's/\$/\r/' test.sth | $exe -"
   [[ "$output" =~ ">O83071/259-312" ]]
 }
+@test "Sequential wrapped PHYLIP" {
+  run -0 bash -c "printf ' 3 24\nseqA ACGTACGTACGT\n     TTGGAACCTTGG\nseqB ACGGACGTACGT\n     TTGGAACCTTGA\nseqC ACGT--GTACGT\n     CCCCCCCCCCCC\n' | $exe -"
+  [[ "${lines[0]}" == ">seqA" ]]
+  [[ "${lines[2]}" == "TTGGAACCTTGG" ]]
+  [[ "${lines[3]}" == ">seqB" ]]
+  [[ "${lines[6]}" == ">seqC" ]]
+  [[ "${lines[8]}" == "CCCCCCCCCCCC" ]]
+}

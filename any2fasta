@@ -9,7 +9,7 @@ use IO::Handle;
 
 #......................................................................................
 
-our $VERSION = "1.0.7";
+our $VERSION = "1.0.8";
 our $EXE = basename($0);
 our $STDIN = '/dev/stdin'; # '-' will be replaced with this
 our $URL = 'https://github.com/tseemann/any2fasta';
@@ -685,6 +685,7 @@ sub parse_phylip {
   my %seq;
   my @order;
   my $blk = 0;
+  my $sequential = 0;
 
   for (my $i = 1; $i < @$lines; $i++) {
     my $line = $lines->[$i];
@@ -696,6 +697,7 @@ sub parse_phylip {
         # sequential continuation line indented with whitespace
         (my $sq = $line) =~ s/\s+//g;
         $seq{$order[-1]} .= $sq . "\n";
+        $sequential = 1;
       }
       elsif ($line =~ m/^(\S+)\h+(.+)$/) {
         my($id, $sq) = ($1, $2);
@@ -707,14 +709,21 @@ sub parse_phylip {
         # sequential continuation line with no spaces
         (my $sq = $line) =~ s/\s+//g;
         $seq{$order[-1]} .= $sq . "\n";
+        $sequential = 1;
       }
     }
     else {
-      # interleaved continuation blocks
       (my $sq = $line) =~ s/\s+//g;
-      my $id = $order[$blk % $ntax];
-      $seq{$id} .= $sq . "\n";
-      $blk++;
+      my $first_len = ($seq{$order[0]} =~ tr/\n//c);
+      if ($sequential or $first_len >= $nchar) {
+        $seq{$order[-1]} .= $sq . "\n";
+      }
+      else {
+        # interleaved continuation blocks
+        my $id = $order[$blk % $ntax];
+        $seq{$id} .= $sq . "\n";
+        $blk++;
+      }
     }
   }
 

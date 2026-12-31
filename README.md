@@ -61,11 +61,11 @@ or higher. It only uses core modules, so no CPAN needed.
 ### Simple check
 ```
 % ./any2fasta -v
-any2fasta 1.0.7
+any2fasta 1.0.8
 
 % ./any2fasta -h
 NAME
-  any2fasta 1.0.7
+  any2fasta 1.0.8
 SYNOPSIS
   Convert various sequence formats into FASTA
 USAGE
